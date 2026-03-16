@@ -186,6 +186,9 @@ type DBInstance struct {
 	Status   string     `gorm:"default:'offline'" json:"status"`
 	LastSync *time.Time `json:"lastSync"`
 
+	// SSLMode controls TLS for this instance: disable, require, verify-ca, verify-full. Empty = disable. Used when Type is postgres (sslmode) or mysql (tls param).
+	SSLMode string `json:"sslMode,omitempty"`
+
 	// Monitoring
 	IsProd            bool   `gorm:"default:false" json:"isProd"`
 	MonitoringEnabled bool   `gorm:"default:false" json:"monitoringEnabled"`
