@@ -18,7 +18,7 @@ func NewInstanceService(repo *repository.InstanceRepository) *InstanceService {
 	return &InstanceService{Repo: repo}
 }
 
-func (s *InstanceService) CreateInstance(name, host string, port int, instanceType, username, password string, isProd bool, monitoringEnabled bool, alertEmail string) (*models.DBInstance, error) {
+func (s *InstanceService) CreateInstance(name, host string, port int, instanceType, username, password, sslMode string, isProd bool, monitoringEnabled bool, alertEmail string) (*models.DBInstance, error) {
 	instance := &models.DBInstance{
 		Name:              name,
 		Host:              host,
@@ -26,6 +26,7 @@ func (s *InstanceService) CreateInstance(name, host string, port int, instanceTy
 		Type:              instanceType,
 		Username:          username,
 		Password:          password, // In production, encrypt this
+		SSLMode:           sslMode,
 		Status:            "offline",
 		IsProd:            isProd,
 		MonitoringEnabled: monitoringEnabled,
@@ -74,6 +75,8 @@ func (s *InstanceService) UpdateInstance(id uuid.UUID, updates map[string]interf
 			instance.MonitoringEnabled = v.(bool)
 		case "alertEmail":
 			instance.AlertEmail = v.(string)
+		case "sslMode":
+			instance.SSLMode = v.(string)
 		}
 	}
 

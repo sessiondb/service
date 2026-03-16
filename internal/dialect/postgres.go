@@ -22,11 +22,11 @@ func (d *PostgresDialect) BuildDSN(instance *models.DBInstance, dbName string) s
 	if dbName == "" {
 		dbName = "postgres"
 	}
-	return buildPostgresDSN(instance.Host, instance.Port, instance.Username, instance.Password, dbName)
+	return buildPostgresDSN(instance.Host, instance.Port, instance.Username, instance.Password, dbName, getPostgresSSLMode(instance))
 }
 
 func (d *PostgresDialect) BuildAdminDSN(instance *models.DBInstance) string {
-	return buildPostgresDSN(instance.Host, instance.Port, instance.Username, instance.Password, "postgres")
+	return buildPostgresDSN(instance.Host, instance.Port, instance.Username, instance.Password, "postgres", getPostgresSSLMode(instance))
 }
 
 // BuildDSNForGrant returns a DSN for the target database so GRANT ON TABLE is resolved in that database.
@@ -38,11 +38,22 @@ func (d *PostgresDialect) BuildDSNForUser(instance *models.DBInstance, dbName, u
 	if dbName == "" {
 		dbName = "postgres"
 	}
-	return buildPostgresDSN(instance.Host, instance.Port, username, password, dbName)
+	return buildPostgresDSN(instance.Host, instance.Port, username, password, dbName, getPostgresSSLMode(instance))
 }
 
-func buildPostgresDSN(host string, port int, user, password, dbName string) string {
-	return fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=disable", host, port, user, password, dbName)
+// getPostgresSSLMode returns the sslmode for Postgres DSN. Empty or "disable" keeps backward compatibility; use "require" when the server requires SSL.
+func getPostgresSSLMode(instance *models.DBInstance) string {
+	if instance == nil || instance.SSLMode == "" {
+		return "disable"
+	}
+	return instance.SSLMode
+}
+
+func buildPostgresDSN(host string, port int, user, password, dbName, sslMode string) string {
+	if sslMode == "" {
+		sslMode = "disable"
+	}
+	return fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=%s", host, port, user, password, dbName, sslMode)
 }
 
 func (d *PostgresDialect) CreateUserSQL(username, password string) string {

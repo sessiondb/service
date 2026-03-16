@@ -29,6 +29,7 @@ type CreateInstanceRequest struct {
 	Type              string `json:"type" binding:"required"`
 	Username          string `json:"username" binding:"required"`
 	Password          string `json:"password" binding:"required"`
+	SSLMode           string `json:"sslMode"` // Postgres: disable, require, verify-ca, verify-full. Empty = disable.
 	IsProd            bool   `json:"isProd"`
 	MonitoringEnabled bool   `json:"monitoringEnabled"`
 	AlertEmail        string `json:"alertEmail"`
@@ -77,7 +78,7 @@ func (h *InstanceHandler) AdminListInstances(c *gin.Context) {
 		return
 	}
 
-	// Admin view includes username and lastSync
+	// Admin view includes username, lastSync, sslMode
 	c.JSON(http.StatusOK, instances)
 }
 
@@ -88,7 +89,7 @@ func (h *InstanceHandler) CreateInstance(c *gin.Context) {
 		return
 	}
 
-	instance, err := h.Service.CreateInstance(req.Name, req.Host, req.Port, req.Type, req.Username, req.Password, req.IsProd, req.MonitoringEnabled, req.AlertEmail)
+	instance, err := h.Service.CreateInstance(req.Name, req.Host, req.Port, req.Type, req.Username, req.Password, req.SSLMode, req.IsProd, req.MonitoringEnabled, req.AlertEmail)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
