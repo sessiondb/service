@@ -52,6 +52,14 @@ func TestPostgresDialect_SQL(t *testing.T) {
 		t.Errorf("BuildAdminDSN wrong")
 	}
 
+	instRequire := &models.DBInstance{Host: "db.example.com", Port: 5432, Username: "u", Password: "p", SSLMode: "require"}
+	if d.BuildDSN(instRequire, "mydb") != "host=db.example.com port=5432 user=u password=p dbname=mydb sslmode=require" {
+		t.Errorf("BuildDSN with SSLMode=require wrong")
+	}
+	if d.BuildAdminDSN(instRequire) != "host=db.example.com port=5432 user=u password=p dbname=postgres sslmode=require" {
+		t.Errorf("BuildAdminDSN with SSLMode=require wrong")
+	}
+
 	create := d.CreateUserSQL("jane", "secret")
 	if create != "CREATE USER jane WITH PASSWORD 'secret'" {
 		t.Errorf("CreateUserSQL = %q", create)
@@ -85,6 +93,10 @@ func TestPostgresDialect_SQL(t *testing.T) {
 	if dsnUser != "host=localhost port=5432 user=jane password=secret dbname=mydb sslmode=disable" {
 		t.Errorf("BuildDSNForUser = %q", dsnUser)
 	}
+	dsnUserRequire := d.BuildDSNForUser(instRequire, "mydb", "jane", "secret")
+	if dsnUserRequire != "host=db.example.com port=5432 user=jane password=secret dbname=mydb sslmode=require" {
+		t.Errorf("BuildDSNForUser with SSLMode=require = %q", dsnUserRequire)
+	}
 }
 
 func TestMySQLDialect_SQL(t *testing.T) {
@@ -97,6 +109,14 @@ func TestMySQLDialect_SQL(t *testing.T) {
 	}
 	if d.BuildAdminDSN(inst) != "u:p@tcp(localhost:3306)/mysql?parseTime=true" {
 		t.Errorf("BuildAdminDSN wrong")
+	}
+
+	instRequire := &models.DBInstance{Host: "db.example.com", Port: 3306, Username: "u", Password: "p", SSLMode: "require"}
+	if d.BuildDSN(instRequire, "mydb") != "u:p@tcp(db.example.com:3306)/mydb?parseTime=true&tls=skip-verify" {
+		t.Errorf("BuildDSN with SSLMode=require wrong")
+	}
+	if d.BuildAdminDSN(instRequire) != "u:p@tcp(db.example.com:3306)/mysql?parseTime=true&tls=skip-verify" {
+		t.Errorf("BuildAdminDSN with SSLMode=require wrong")
 	}
 
 	create := d.CreateUserSQL("jane", "secret")

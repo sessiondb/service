@@ -22,20 +22,36 @@ func (d *MySQLDialect) DriverName() string { return "mysql" }
 
 func (d *MySQLDialect) BuildDSN(instance *models.DBInstance, dbName string) string {
 	base := fmt.Sprintf("%s:%s@tcp(%s:%d)/", instance.Username, instance.Password, instance.Host, instance.Port)
+	tlsParam := getMySQLTLSParam(instance)
 	if dbName != "" {
-		return base + dbName + "?parseTime=true"
+		return base + dbName + "?parseTime=true" + tlsParam
 	}
-	return base + "?parseTime=true"
+	return base + "?parseTime=true" + tlsParam
 }
 
 func (d *MySQLDialect) BuildAdminDSN(instance *models.DBInstance) string {
-	return fmt.Sprintf("%s:%s@tcp(%s:%d)/mysql?parseTime=true",
-		instance.Username, instance.Password, instance.Host, instance.Port)
+	return fmt.Sprintf("%s:%s@tcp(%s:%d)/mysql?parseTime=true%s",
+		instance.Username, instance.Password, instance.Host, instance.Port, getMySQLTLSParam(instance))
 }
 
 // BuildDSNForGrant returns the admin DSN; MySQL GRANT uses database-qualified table names.
 func (d *MySQLDialect) BuildDSNForGrant(instance *models.DBInstance, targetDatabase string) string {
 	return d.BuildAdminDSN(instance)
+}
+
+// getMySQLTLSParam returns the DSN TLS query fragment for MySQL (e.g. "&tls=true" or "&tls=skip-verify"). Empty when SSLMode is disable/empty.
+func getMySQLTLSParam(instance *models.DBInstance) string {
+	if instance == nil || instance.SSLMode == "" || instance.SSLMode == "disable" {
+		return ""
+	}
+	switch instance.SSLMode {
+	case "require":
+		return "&tls=skip-verify"
+	case "verify-ca", "verify-full":
+		return "&tls=true"
+	default:
+		return "&tls=skip-verify"
+	}
 }
 
 // BuildDSNForUser builds a DSN with the given username and password. User and password are
@@ -44,10 +60,11 @@ func (d *MySQLDialect) BuildDSNForUser(instance *models.DBInstance, dbName, user
 	validUser := strings.Split(username, "@")[0]
 	validUser = strings.Trim(validUser, "'\"")
 	base := fmt.Sprintf("%s:%s@tcp(%s:%d)/", validUser, password, instance.Host, instance.Port)
+	tlsParam := getMySQLTLSParam(instance)
 	if dbName != "" {
-		return base + dbName + "?parseTime=true"
+		return base + dbName + "?parseTime=true" + tlsParam
 	}
-	return base + "?parseTime=true"
+	return base + "?parseTime=true" + tlsParam
 }
 
 func (d *MySQLDialect) CreateUserSQL(username, password string) string {
