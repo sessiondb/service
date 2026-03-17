@@ -67,3 +67,9 @@ SessionDB Community Edition is licensed under the **Business Source License (BSL
 - You are explicitly forbidden from using this source code to provide a competing commercial service (such as a Database-as-a-Service, Managed Query Environment, or commercial Data Observability Platform).
 
 For full details, please read the [LICENSE](LICENSE) and [NOTICE](NOTICE) files. If you require a commercial license or wish to upgrade to the Pro tier, please contact us.
+
+---
+
+## Contributing
+
+We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines, [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for our community standards, and [SECURITY.md](SECURITY.md) for how to report security issues.
