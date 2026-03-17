@@ -252,3 +252,15 @@ func (d *PostgresDialect) HealthCheckSQL() string {
 func (d *PostgresDialect) FetchMetrics(db *sql.DB) ([]byte, error) {
 	return json.Marshal(map[string]interface{}{})
 }
+
+// PingErrorHint returns a suggestion when the error indicates SSL is required (e.g. "connection is insecure").
+func (d *PostgresDialect) PingErrorHint(err error) string {
+	if err == nil {
+		return ""
+	}
+	msg := err.Error()
+	if strings.Contains(msg, "insecure") || strings.Contains(msg, "sslmode") {
+		return "Set instance SSL mode to \"Require\" (or Verify CA/Full) in Admin → Instances → Edit."
+	}
+	return ""
+}

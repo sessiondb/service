@@ -46,6 +46,9 @@ type DatabaseDialect interface {
 	// Monitoring
 	HealthCheckSQL() string
 	FetchMetrics(db *sql.DB) ([]byte, error)
+
+	// PingErrorHint returns a user-facing suggestion for a connection/ping error, or empty if none.
+	PingErrorHint(err error) string
 }
 
 var dialects = map[string]DatabaseDialect{

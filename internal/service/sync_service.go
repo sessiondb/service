@@ -57,7 +57,11 @@ func (s *SyncService) SyncInstance(id uuid.UUID, targetDB string) error {
 	defer rootDb.Close()
 
 	if err := rootDb.Ping(); err != nil {
-		s.broadcast(id, "Initialization", "error", 10, "Ping failed: "+err.Error())
+		msg := "Ping failed: " + err.Error()
+		if hint := d.PingErrorHint(err); hint != "" {
+			msg += " — " + hint
+		}
+		s.broadcast(id, "Initialization", "error", 10, msg)
 		return err
 	}
 

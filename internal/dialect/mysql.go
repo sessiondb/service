@@ -286,3 +286,7 @@ func (d *MySQLDialect) HealthCheckSQL() string {
 func (d *MySQLDialect) FetchMetrics(db *sql.DB) ([]byte, error) {
 	return json.Marshal(map[string]interface{}{})
 }
+
+func (d *MySQLDialect) PingErrorHint(err error) string {
+	return ""
+}

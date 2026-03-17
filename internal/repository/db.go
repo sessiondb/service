@@ -85,6 +85,9 @@ func Migrate() {
 	DB.Exec(`ALTER TABLE approval_requests ADD COLUMN IF NOT EXISTS requested_items JSONB`)
 	DB.Exec(`ALTER TABLE approval_requests ADD COLUMN IF NOT EXISTS rejection_reason TEXT`)
 
+	// Ensure db_instances has ssl_mode (for Postgres/MySQL instance TLS; DBs created before this column existed).
+	DB.Exec(`ALTER TABLE db_instances ADD COLUMN IF NOT EXISTS ssl_mode TEXT`)
+
 	err := DB.AutoMigrate(
 		&models.User{},
 		&models.Role{},
